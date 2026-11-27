@@ -1,0 +1,99 @@
+name: Publish v0.3.2 installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-v0.3.2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-v0.3.2
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_COMMIT: e6648397c8e96fa7f5b00e95cc43a19cbdf7fbe8
+      INSTALLER_SHA256: f95e8d3285d31594e0c0d58edd49a5ee3e5fab8301d84f29270129ef5f2fa664
+    steps:
+      - name: Download the verified v0.3.2 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh api "repos/$GH_REPO/zipball/$SOURCE_COMMIT" > source.zip
+
+      - name: Reproduce and verify the original installer ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import os
+          import zipfile
+
+          expected = {
+              "Core/Icons/about.png": "7a2d7e5e9f1495badc1b0a04e55a437ae601c2d3",
+              "Core/Icons/auto.png": "28c585d41894ac266f92ea78b684eba254d7b198",
+              "Core/Icons/batch.png": "f17b94b9352a298c04afc094be88826dce8d0998",
+              "Core/Icons/paste.png": "39db5549e2519484dcd8908de242403572c79b95",
+              "Core/Icons/single.png": "0706825c5cda8124512ce94be5be3c870ce35276",
+              "Core/Installer.ps1": "503fa6896809e12828837e9ae134996da863d8bd",
+              "Core/PictureFit.bas": "575d48da03e5b9f3aa82f3cb9e7fc4f54748e2d2",
+              "Core/PictureFitAppEvents.cls": "284ae2475ce8aba694a7619cfc88f4e404e2b259",
+              "Core/customUI.xml": "df5e2034e0419babfb09d0a0bc53caad7488a99d",
+              "Core/customUI.xml.rels": "9b2461315ad808861a354ec3476edda0b1bdf667",
+              "Core/代码审核.txt": "6fb9c14d77e02917f8da73bc735c937d5c2564c5",
+              "使用说明.txt": "63ad09972399c8ac20477305908bad31d473ace6",
+              "卸载.cmd": "d505bb762674566dfacdf06521f75223a6a7c281",
+              "安装或升级.cmd": "0fcc999153abe364d3cc1677bb4b1d0af8f5dece",
+          }
+          changed_time = {"Core/Installer.ps1", "Core/代码审核.txt"}
+          output = Path("ExcelPictureFit_v0.3.2_Install.zip")
+          with zipfile.ZipFile("source.zip") as source:
+              members = {i.filename.split("/", 1)[1]: i for i in source.infolist()
+                         if "/" in i.filename and not i.is_dir()}
+              with zipfile.ZipFile(output, "w") as archive:
+                  for path, digest in expected.items():
+                      data = source.read(members[path])
+                      git_hash = hashlib.sha1(("blob " + str(len(data)) + "\0").encode() + data).hexdigest()
+                      if git_hash != digest:
+                          raise SystemExit("Source hash mismatch: " + path)
+                      ts = (2026, 11, 27, 3, 52, 8) if path in changed_time else (2026, 11, 27, 3, 51, 44)
+                      info = zipfile.ZipInfo(path, ts)
+                      info.create_system = 3
+                      info.external_attr = 0x81a40000
+                      archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+              notes = source.read(members["docs/RELEASE_NOTES.md"]).decode("utf-8")
+          digest = hashlib.sha256(output.read_bytes()).hexdigest()
+          if digest != os.environ["INSTALLER_SHA256"]:
+              raise SystemExit("Installer SHA-256 mismatch: " + digest)
+          with zipfile.ZipFile(output) as archive:
+              if archive.testzip() is not None or archive.namelist() != list(expected):
+                  raise SystemExit("Invalid installer archive")
+          Path("SHA256SUMS.txt").write_text(digest + "  " + output.name + "\n", encoding="utf-8")
+          notes = notes.split("\n建议勾选 GitHub", 1)[0].rstrip() + "\n"
+          Path("release-notes.md").write_text(notes, encoding="utf-8")
+          print("Verified original installer:", digest)
+          PY
+
+      - name: Publish pre-release with verified installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          if gh release view v0.3.2 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release create v0.3.2 ExcelPictureFit_v0.3.2_Install.zip SHA256SUMS.txt --target "$SOURCE_COMMIT" --title "Excel 图片助手 v0.3.2" --notes-file release-notes.md --prerelease --latest=false
