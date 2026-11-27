@@ -1,0 +1,5 @@
+*.bas -text
+*.cls -text
+*.cmd -text
+*.ps1 -text
+*.png binary

@@ -1,0 +1,6 @@
+*.xlam
+*.bak
+~$*
+*.log
+PictureFitBackups/
+__pycache__/

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="pfIcon_paste" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="images/paste.png"/>
+  <Relationship Id="pfIcon_single" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="images/single.png"/>
+  <Relationship Id="pfIcon_batch" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="images/batch.png"/>
+  <Relationship Id="pfIcon_auto" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="images/auto.png"/>
+  <Relationship Id="pfIcon_about" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="images/about.png"/>
+</Relationships>

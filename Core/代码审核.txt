@@ -1,0 +1,44 @@
+﻿Excel 图片助手 v0.3.2 — 安装事务审核
+
+以下为实际完成的静态检查及 Python 文件事务模型验证；不是 Windows PowerShell、Excel COM 或 VBA 实机测试。
+
+1. [通过] 文件未改变：Core/Icons/about.png
+2. [通过] 文件未改变：Core/Icons/auto.png
+3. [通过] 文件未改变：Core/Icons/batch.png
+4. [通过] 文件未改变：Core/Icons/paste.png
+5. [通过] 文件未改变：Core/Icons/single.png
+6. [通过] 文件未改变：Core/PictureFitAppEvents.cls
+7. [通过] 文件未改变：Core/customUI.xml
+8. [通过] 文件未改变：Core/customUI.xml.rels
+9. [通过] 文件未改变：卸载.cmd
+10. [通过] 文件未改变：安装或升级.cmd
+11. [通过] VBA 仅修改两处版本号
+12. [通过] 版本声明唯一且为 0.3.2
+13. [通过] 不复制文件，不调用带备份的 Replace
+14. [通过] 不创建旧备份目录或 .bak 文件
+15. [通过] 原文件在新文件构建和哈希检查之后才移动
+16. [通过] 第一步移动前设置回滚标志
+17. [通过] 确认启用、版本、关闭会话后才删除旧原文件
+18. [通过] 回滚保护未知目标并检查旧文件哈希
+19. [通过] 恢复原启用状态
+20. [通过] finally 不删除仍存在的原文件
+21. [通过] 检测未完成事务后拒绝再次升级或卸载
+22. [通过] 同用户会话互斥和释放
+23. [通过] 不降低宏策略、不在后台执行宏
+24. [通过] 说明版本正确且不宣称实机验证
+25. [通过] 两个功能区 XML 仍可解析
+26. [通过] 文件事务模型：success（升级）
+27. [通过] 文件事务模型：build（升级）
+28. [通过] 文件事务模型：first_move（升级）
+29. [通过] 文件事务模型：second_move（升级）
+30. [通过] 文件事务模型：registration（升级）
+31. [通过] 文件事务模型：commit_delete（升级）
+32. [通过] 文件事务模型：unknown_target（升级）
+33. [通过] 文件事务模型：rollback_move（升级）
+34. [通过] 文件事务模型：original_corrupt（升级）
+35. [通过] 文件事务模型：registration_restore（升级）
+36. [通过] 文件事务模型：success（首次安装）
+37. [通过] 文件事务模型：registration（首次安装）
+38. [通过] 文件事务模型：first_install_conflict（首次安装）
+
+限制：同卷移动不是单一原子事务，断电或强制结束可能留下唯一原文件。下次安装会检测并停止，不自动删除。Excel COM 注册失败及 Windows 文件锁实际行为尚未验证；安装成功后不保留旧文件，宏运行仍需正常启动 Excel 验证。

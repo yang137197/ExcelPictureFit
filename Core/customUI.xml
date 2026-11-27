@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="PF2_RibbonLoad">
+  <ribbon>
+    <tabs>
+      <tab id="PF2Tab" label="图片助手" keytip="YF">
+        <group id="PF2PasteGroup" label="图片操作">
+          <button id="PF2Paste" label="粘贴图片" size="large" image="pfIcon_paste" onAction="PF2_RibbonPaste" screentip="粘贴图片" supertip="复制图片后选中目标单元格，点击即可粘贴、等比例缩放、居中并绑定单元格。"/>
+
+          <button id="PF2Convert" label="选中图片适配" size="large" image="pfIcon_single" onAction="PF2_RibbonConvert" screentip="适配选中的图片" supertip="Ctrl+V 后保持图片选中，直接点击适配到所在单元格；也可选择内嵌图片单元格进行转换。混合选区请分别处理。不会自动接管 Ctrl+V。"/>
+
+          <button id="PF2Refit" label="批量图片适配" size="large" image="pfIcon_batch" onAction="PF2_RibbonRefit" screentip="批量适配当前工作表" supertip="默认只校正已管理的图片；确认后也可适配本表所有普通浮动图片（含 Logo）。跳过旋转图片、隐藏或过小的单元格。不会自动转换内嵌图片。"/>
+        </group>
+        <group id="PF2AutoGroup" getLabel="PF2_RibbonAutoGroupLabel">
+          <toggleButton id="PF2Auto" label="随单元格自动缩放" size="large" image="pfIcon_auto" getPressed="PF2_RibbonAutoState" onAction="PF2_RibbonAutoToggle" screentip="随单元格自动缩放（默认开启）" supertip="启动 Excel 后默认开启，无需点击。已适配图片随行高和列宽变化自动恢复原比例；仅作用于当前工作表已管理图片。点击可关闭或重新开启，组标题显示当前状态，按钮按下状态表示开启。自动修改图片可能清空撤销历史。"/>
+        </group>
+        <group id="PF2SettingsGroup" label="设置">
+          <button id="PF2About" label="关于插件" size="large" image="pfIcon_about" onAction="PF2_RibbonAbout" screentip="版本及状态" supertip="查看版本、跟踪图片数量和注意事项。"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
